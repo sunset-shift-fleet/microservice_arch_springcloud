@@ -74,9 +74,9 @@ public class Payment extends BaseEntity {
         // 下面这两个是随便写的，实际应该根据情况调用支付服务，返回待支付的ID
         setPayId(UUID.randomUUID().toString());
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (principal instanceof Account account) {
+        if (principal instanceof Account) {
             // 产生支付单的时候是有用户的
-            setPaymentLink("/pay/modify/" + getPayId() + "?state=PAYED&accountId=" + account.getId());
+            setPaymentLink("/pay/modify/" + getPayId() + "?state=PAYED&accountId=" + ((Account) principal).getId());
         } else {
             setPaymentLink("/pay/modify/" + getPayId() + "?state=PAYED");
         }
