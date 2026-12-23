@@ -29,12 +29,10 @@
 
     <properties>
         <java.version>17</java.version>
-        <!-- java.net opened: the PATCH support of the HTTP client used by the tests sets HttpURLConnection.method by reflection -->
-        <argLine>-Dfile.encoding=UTF-8 --add-opens java.base/java.net=ALL-UNNAMED</argLine>
-        <spring-cloud.version>Hoxton.SR12</spring-cloud.version>
+        <glassfish-jaxb.version>2.3.8</glassfish-jaxb.version>
         <spring-framework.version>5.3.39</spring-framework.version>
-        <!-- 2.3.4 JAXB Injector fails on 17 (ClassLoader.defineClass reflection) -->
-        <glassfish-jaxb.version>2.3.9</glassfish-jaxb.version>
+        <argLine>-Dfile.encoding=UTF-8</argLine>
+        <spring-cloud.version>Hoxton.SR12</spring-cloud.version>
     </properties>
 
     <dependencies>
@@ -53,8 +51,8 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- old jaxb-impl (2.2.x) Injector breaks on Java 17 -->
             <dependency>
-                <!-- 2.3.0.1 (via a transitive library) cannot define classes on 17 -->
                 <groupId>com.sun.xml.bind</groupId>
                 <artifactId>jaxb-impl</artifactId>
                 <version>2.3.9</version>
@@ -85,6 +83,8 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.22.2</version>
                 <configuration>
+                    <!-- Jersey client sets PATCH on HttpURLConnection by reflection (java.net) -->
+                    <argLine>@{argLine} --add-opens java.base/java.net=ALL-UNNAMED</argLine>
                     <useSystemClassLoader>false</useSystemClassLoader>
                 </configuration>
             </plugin>
