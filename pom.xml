@@ -18,7 +18,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.2.6.RELEASE</version>
+        <version>2.3.12.RELEASE</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.github.fenixsoft</groupId>
@@ -28,9 +28,11 @@
     <description>Microservices Architecture Demonstrate with Spring Cloud</description>
 
     <properties>
-        <java.version>1.8</java.version>
-        <argLine>-Dfile.encoding=UTF-8</argLine>
-        <spring-cloud.version>Hoxton.SR3</spring-cloud.version>
+        <java.version>17</java.version>
+        <!-- add-opens for java.net: Jersey client test (HttpURLConnection.method reflection, PATCH) on Java 17 -->
+        <argLine>-Dfile.encoding=UTF-8 --add-opens java.base/java.net=ALL-UNNAMED</argLine>
+        <spring-cloud.version>Hoxton.SR12</spring-cloud.version>
+        <spring-framework.version>5.3.39</spring-framework.version>
     </properties>
 
     <dependencies>
@@ -49,6 +51,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- jaxb-impl 2.2.x (via eureka-client) cannot define classes on Java 17 -->
+            <dependency>
+                <groupId>com.sun.xml.bind</groupId>
+                <artifactId>jaxb-impl</artifactId>
+                <version>2.3.3</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -60,6 +68,15 @@
     </dependencyManagement>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>2.5.15</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -72,7 +89,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.5</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
@@ -95,9 +112,9 @@
                 </configuration>
                 <dependencies>
                     <dependency>
-                        <groupId>javax.xml.bind</groupId>
-                        <artifactId>jaxb-api</artifactId>
-                        <version>2.2.3</version>
+                        <groupId>jakarta.xml.bind</groupId>
+                        <artifactId>jakarta.xml.bind-api</artifactId>
+                        <version>2.3.3</version>
                     </dependency>
                 </dependencies>
             </plugin>
